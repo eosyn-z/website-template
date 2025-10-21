@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Gallery</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .art-gallery {
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .back-home {
+            display: inline-block;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .back-home:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-2px);
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .gallery-header h1 {
+            color: var(--text-primary);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .gallery-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .art-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .art-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            border-color: var(--accent-primary);
+        }
+
+        .art-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .art-info {
+            padding: 1.5rem;
+        }
+
+        .art-title {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .art-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .art-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .art-tag {
+            background: var(--bg-tertiary);
+            color: var(--accent-primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state h2 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .art-gallery {
+                padding: 1rem;
+            }
+
+            .gallery-header h1 {
+                font-size: 2rem;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="art-gallery">
+        <a href="../index.html" class="back-home">← Back to Home</a>
+
+        <div class="gallery-header">
+            <h1>Art Gallery</h1>
+            <p>A curated collection of artwork</p>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+            <div class="empty-state">
+                <h2>Loading...</h2>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let artworks = [];
+
+        // Load artworks from gallery
+        async function loadArtworks() {
+            try {
+                const response = await fetch('../gallery/images.json');
+                const data = await response.json();
+                artworks = data.art || [];
+
+                renderGallery();
+            } catch (error) {
+                console.error('Error loading artworks:', error);
+                document.getElementById('galleryGrid').innerHTML = `
+                    <div class="empty-state">
+                        <h2>Error Loading Gallery</h2>
+                        <p>Could not load artworks. Please try again later.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+
+            if (artworks.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <h2>No Artworks Yet</h2>
+                        <p>Add images to the gallery/art/ folder and run <code>node build.js</code></p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = '';
+
+            artworks.forEach(artwork => {
+                const card = document.createElement('div');
+                card.className = 'art-card';
+
+                const imageUrl = artwork.filename.startsWith('http')
+                    ? artwork.filename
+                    : `../gallery/art/${artwork.filename}`;
+
+                const title = artwork.title || 'Untitled';
+                const description = artwork.description || '';
+                const tags = artwork.tags || [];
+
+                card.innerHTML = `
+                    <img src="${imageUrl}" alt="${title}" class="art-image">
+                    <div class="art-info">
+                        <div class="art-title">${title}</div>
+                        ${description ? `<div class="art-description">${description}</div>` : ''}
+                        ${tags.length > 0 ? `
+                            <div class="art-tags">
+                                ${tags.map(tag => `<span class="art-tag">${tag}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Load artworks on page load
+        loadArtworks();
+    </script>
+</body>
+</html>

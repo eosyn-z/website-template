@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommended Sites</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .sites-page {
+            min-height: 100vh;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .back-home {
+            display: inline-block;
+            margin-bottom: 2rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .back-home:hover {
+            color: var(--text-primary);
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-primary);
+        }
+
+        .page-header p {
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin-bottom: -2px;
+        }
+
+        .tab.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .search-box {
+            margin-bottom: 2rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: border-color 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .sites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .site-card {
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .site-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .site-card h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+        }
+
+        .site-card h3 a {
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .site-card h3 a:hover {
+            color: var(--accent-color);
+        }
+
+        .site-card p {
+            margin: 0 0 1rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .site-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            padding: 0.25rem 0.75rem;
+            background: var(--bg-primary);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-radius: 4px;
+        }
+
+        .bookmark-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .bookmark-btn:hover {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        .bookmark-btn.bookmarked {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state h2 {
+            margin: 0 0 1rem 0;
+        }
+
+        .stats {
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .tag-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tag-filter {
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .tag-filter:hover {
+            border-color: var(--accent-color);
+            color: var(--text-primary);
+        }
+
+        .tag-filter.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="sites-page">
+        <a href="../index.html" class="back-home">← Back to Home</a>
+
+        <div class="page-header">
+            <h1>Recommended Sites</h1>
+            <p>Curated collection of useful websites</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="recommended" onclick="switchTab('recommended')">
+                Recommended (<span id="recommendedCount">0</span>)
+            </button>
+            <button class="tab" data-tab="bookmarks" onclick="switchTab('bookmarks')">
+                My Bookmarks (<span id="bookmarkCount">0</span>)
+            </button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search sites..." oninput="performSearch()">
+        </div>
+
+        <div class="tag-filters" id="tagFilters"></div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="sites-grid" id="sitesGrid"></div>
+    </div>
+
+    <script src="../bookmark-manager.js"></script>
+    <script>
+        let allSites = [];
+        let currentTab = 'recommended';
+        let activeTagFilters = [];
+
+        // Load sites data
+        async function loadSites() {
+            try {
+                const response = await fetch('../sites.json');
+                const data = await response.json();
+                allSites = data.sites || [];
+                renderTagFilters();
+                renderSites();
+            } catch (error) {
+                console.error('Failed to load sites:', error);
+                document.getElementById('sitesGrid').innerHTML = `
+                    <div class="empty-state">
+                        <h2>No sites configured</h2>
+                        <p>Add sites to config/sites.txt and run npm run build</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Switch between tabs
+        function switchTab(tab) {
+            currentTab = tab;
+
+            // Update tab UI
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+            // Clear search and filters
+            document.getElementById('searchInput').value = '';
+            activeTagFilters = [];
+
+            renderTagFilters();
+            renderSites();
+        }
+
+        // Render tag filters
+        function renderTagFilters() {
+            const allTags = ['Tool', 'Social', 'Business', 'Under Construction', 'Personal', 'Fun', 'Game', 'Portfolio', 'Learning'];
+            const filtersContainer = document.getElementById('tagFilters');
+
+            filtersContainer.innerHTML = allTags.map(tag => `
+                <button class="tag-filter ${activeTagFilters.includes(tag) ? 'active' : ''}"
+                        onclick="toggleTagFilter('${tag}')">
+                    ${tag}
+                </button>
+            `).join('');
+        }
+
+        // Toggle tag filter
+        function toggleTagFilter(tag) {
+            const index = activeTagFilters.indexOf(tag);
+            if (index > -1) {
+                activeTagFilters.splice(index, 1);
+            } else {
+                activeTagFilters.push(tag);
+            }
+
+            renderTagFilters();
+            renderSites(document.getElementById('searchInput').value);
+        }
+
+        // Perform search
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            renderSites(query);
+        }
+
+        // Render sites
+        function renderSites(searchQuery = '') {
+            const grid = document.getElementById('sitesGrid');
+            let sitesToShow = [];
+
+            if (currentTab === 'recommended') {
+                sitesToShow = allSites;
+            } else {
+                sitesToShow = window.bookmarkManager.getAll();
+            }
+
+            // Filter by tag filters
+            if (activeTagFilters.length > 0) {
+                sitesToShow = sitesToShow.filter(site =>
+                    site.tags && activeTagFilters.some(filterTag => site.tags.includes(filterTag))
+                );
+            }
+
+            // Filter by search query
+            if (searchQuery) {
+                sitesToShow = sitesToShow.filter(site =>
+                    site.title.toLowerCase().includes(searchQuery) ||
+                    site.description.toLowerCase().includes(searchQuery) ||
+                    (site.tags && site.tags.some(tag => tag.toLowerCase().includes(searchQuery)))
+                );
+            }
+
+            // Update counts
+            document.getElementById('recommendedCount').textContent = allSites.length;
+            document.getElementById('bookmarkCount').textContent = window.bookmarkManager.count();
+
+            // Update stats
+            const statsEl = document.getElementById('stats');
+            if (searchQuery) {
+                statsEl.textContent = `Showing ${sitesToShow.length} result${sitesToShow.length !== 1 ? 's' : ''} for "${searchQuery}"`;
+            } else {
+                statsEl.textContent = `${sitesToShow.length} site${sitesToShow.length !== 1 ? 's' : ''}`;
+            }
+
+            // Render cards
+            if (sitesToShow.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <h2>No sites found</h2>
+                        <p>${currentTab === 'bookmarks' ? 'Start bookmarking sites from the Recommended tab!' : 'Try a different search term'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = sitesToShow.map(site => {
+                const isBookmarked = window.bookmarkManager.isBookmarked(site.url);
+                return `
+                    <div class="site-card">
+                        <button class="bookmark-btn ${isBookmarked ? 'bookmarked' : ''}"
+                                onclick="toggleBookmark(event, ${JSON.stringify(site).replace(/"/g, '&quot;')})"
+                                title="${isBookmarked ? 'Remove from bookmarks' : 'Add to bookmarks'}">
+                            ${isBookmarked ? '★' : '☆'}
+                        </button>
+                        <h3><a href="${site.url}" target="_blank" rel="noopener noreferrer">${site.title}</a></h3>
+                        <p>${site.description}</p>
+                        ${site.tags && site.tags.length ? `
+                            <div class="site-tags">
+                                ${site.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Toggle bookmark
+        function toggleBookmark(event, site) {
+            event.stopPropagation();
+
+            const isBookmarked = window.bookmarkManager.isBookmarked(site.url);
+
+            if (isBookmarked) {
+                window.bookmarkManager.remove(site.url);
+            } else {
+                window.bookmarkManager.add(site);
+            }
+
+            renderSites(document.getElementById('searchInput').value);
+        }
+
+        // Initialize
+        loadSites();
+    </script>
+</body>
+</html>
